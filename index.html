@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+<title>TravelLoop Pro</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Poppins',sans-serif;
+    background:linear-gradient(135deg,#2563eb,#06b6d4);
+    min-height:100vh;
+    transition:0.3s;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+    width:250px;
+    height:100vh;
+    background:#0f172a;
+    color:white;
+    position:fixed;
+    left:0;
+    top:0;
+    padding:30px 20px;
+}
+
+.logo{
+    font-size:30px;
+    font-weight:700;
+    margin-bottom:40px;
+}
+
+.menu{
+    list-style:none;
+}
+
+.menu li{
+    padding:14px;
+    margin-bottom:12px;
+    border-radius:12px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.menu li:hover{
+    background:#2563eb;
+}
+
+/* MAIN */
+
+.main{
+    margin-left:250px;
+    padding:30px;
+}
+
+.topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:25px;
+}
+
+.topbar h1{
+    color:white;
+    font-size:35px;
+}
+
+.top-actions{
+    display:flex;
+    gap:10px;
+}
+
+.small-btn{
+    padding:12px 16px;
+    border:none;
+    border-radius:10px;
+    background:white;
+    cursor:pointer;
+    font-weight:600;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:20px;
+}
+
+.card{
+    background:white;
+    border-radius:20px;
+    padding:25px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.15);
+    animation:fade 0.5s ease;
+}
+
+.card h2{
+    margin-bottom:20px;
+}
+
+input{
+    width:100%;
+    padding:14px;
+    margin-bottom:15px;
+    border:none;
+    border-radius:12px;
+    background:#f1f5f9;
+    outline:none;
+}
+
+input:focus{
+    border:2px solid #2563eb;
+}
+
+button{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    background:linear-gradient(to right,#2563eb,#06b6d4);
+    color:white;
+    font-weight:600;
+    cursor:pointer;
+}
+
+button:hover{
+    opacity:0.9;
+}
+
+.trip-box,
+.budget-box,
+.list-item{
+    background:#f8fafc;
+    padding:15px;
+    border-radius:12px;
+    margin-bottom:12px;
+}
+
+.trip-box{
+    border-left:5px solid #2563eb;
+}
+
+.budget-box{
+    background:#fef3c7;
+}
+
+.total{
+    background:#d1fae5;
+    padding:15px;
+    border-radius:12px;
+    font-size:22px;
+    font-weight:bold;
+}
+
+.delete-btn{
+    background:#ef4444;
+    margin-top:10px;
+}
+
+.edit-btn{
+    background:#f59e0b;
+    margin-top:10px;
+}
+
+.search{
+    margin-bottom:20px;
+}
+
+.toast{
+    position:fixed;
+    top:20px;
+    right:20px;
+    background:#111827;
+    color:white;
+    padding:15px 20px;
+    border-radius:10px;
+    display:none;
+}
+
+.dark{
+    background:#020617;
+}
+
+.dark .card{
+    background:#1e293b;
+    color:white;
+}
+
+.dark input{
+    background:#334155;
+    color:white;
+}
+
+.dark .trip-box,
+.dark .list-item{
+    background:#334155;
+    color:white;
+}
+
+.dark .budget-box{
+    background:#78350f;
+}
+
+.dark .total{
+    background:#065f46;
+    color:white;
+}
+
+.weather{
+    font-size:18px;
+    margin-top:10px;
+    color:#2563eb;
+}
+
+@keyframes fade{
+    from{
+        opacity:0;
+        transform:translateY(20px);
+    }
+    to{
+        opacity:1;
+        transform:translateY(0);
+    }
+}
+
+@media(max-width:900px){
+
+    .sidebar{
+        display:none;
+    }
+
+    .main{
+        margin-left:0;
+    }
+
+    .grid{
+        grid-template-columns:1fr;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- SIDEBAR -->
+
+<div class="sidebar">
+
+    <div class="logo">🌍 TravelLoop</div>
+
+    <ul class="menu">
+        <li>🏠 Dashboard</li>
+        <li>✈ Trips</li>
+        <li>💰 Budget</li>
+        <li>📊 Analytics</li>
+        <li>⚙ Settings</li>
+    </ul>
+
+</div>
+
+<!-- MAIN -->
+
+<div class="main">
+
+    <div class="topbar">
+
+        <h1>Travel Planner Pro</h1>
+
+        <div class="top-actions">
+
+            <button class="small-btn" onclick="toggleDark()">
+                🌙 Theme
+            </button>
+
+            <button class="small-btn" onclick="downloadTrip()">
+                📄 PDF
+            </button>
+
+        </div>
+
+    </div>
+
+    <!-- SEARCH -->
+
+    <input 
+    class="search"
+    type="text"
+    id="searchInput"
+    placeholder="Search city..."
+    onkeyup="displayTrips()">
+
+    <div class="grid">
+
+        <!-- CREATE TRIP -->
+
+        <div class="card">
+
+            <h2>✈ Create Trip</h2>
+
+            <input type="text" id="tripName" placeholder="Trip Name">
+
+            <input type="date" id="startDate">
+
+            <input type="date" id="endDate">
+
+        </div>
+
+        <!-- ADD STOP -->
+
+        <div class="card">
+
+            <h2>📍 Add Stop</h2>
+
+            <input type="text" id="cityName" placeholder="City Name">
+
+            <input type="number" id="days" placeholder="Days">
+
+            <input type="text" id="hotelName" placeholder="Hotel Name">
+
+            <button onclick="addStop()">
+                Add Stop
+            </button>
+
+            <div class="weather" id="weather"></div>
+
+        </div>
+
+        <!-- BUDGET -->
+
+        <div class="card">
+
+            <h2>💰 Add Budget</h2>
+
+            <input type="text" id="budgetCategory" placeholder="Category">
+
+            <input type="number" id="budgetAmount" placeholder="Amount">
+
+            <button onclick="addBudget()">
+                Add Budget
+            </button>
+
+        </div>
+
+        <!-- PACKING -->
+
+        <div class="card">
+
+            <h2>🎒 Packing List</h2>
+
+            <input type="text" id="packingItem" placeholder="Packing Item">
+
+            <button onclick="addPacking()">
+                Add Item
+            </button>
+
+        </div>
+
+        <!-- NOTES -->
+
+        <div class="card">
+
+            <h2>📝 Notes</h2>
+
+            <input type="text" id="noteText" placeholder="Enter Note">
+
+            <button onclick="addNote()">
+                Add Note
+            </button>
+
+        </div>
+
+        <!-- SUMMARY -->
+
+        <div class="card">
+
+            <h2>📊 Trip Summary</h2>
+
+            <div id="output"></div>
+
+        </div>
+
+        <!-- CHART -->
+
+        <div class="card">
+
+            <h2>📈 Budget Analytics</h2>
+
+            <canvas id="budgetChart"></canvas>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+let stops = JSON.parse(localStorage.getItem("stops")) || [];
+let budgets = JSON.parse(localStorage.getItem("budgets")) || [];
+let packingItems = JSON.parse(localStorage.getItem("packing")) || [];
+let notes = JSON.parse(localStorage.getItem("notes")) || [];
+
+function saveData(){
+
+    localStorage.setItem("stops",JSON.stringify(stops));
+    localStorage.setItem("budgets",JSON.stringify(budgets));
+    localStorage.setItem("packing",JSON.stringify(packingItems));
+    localStorage.setItem("notes",JSON.stringify(notes));
+}
+
+function showToast(message){
+
+    let toast=document.getElementById("toast");
+
+    toast.innerText=message;
+    toast.style.display="block";
+
+    setTimeout(()=>{
+        toast.style.display="none";
+    },2000);
+}
+
+function addStop(){
+
+    let city=document.getElementById("cityName").value;
+    let days=document.getElementById("days").value;
+    let hotel=document.getElementById("hotelName").value;
+
+    if(city==="" || days==="" || hotel===""){
+        showToast("Fill all stop details");
+        return;
+    }
+
+    stops.push({city,days,hotel});
+
+    saveData();
+
+    displayTrips();
+
+    getWeather(city);
+
+    showToast("Stop Added");
+
+    document.getElementById("cityName").value="";
+    document.getElementById("days").value="";
+    document.getElementById("hotelName").value="";
+}
+
+function addBudget(){
+
+    let category=document.getElementById("budgetCategory").value;
+    let amount=document.getElementById("budgetAmount").value;
+
+    if(category==="" || amount===""){
+        showToast("Fill budget details");
+        return;
+    }
+
+    budgets.push({
+        category,
+        amount:Number(amount)
+    });
+
+    saveData();
+
+    displayTrips();
+
+    showToast("Budget Added");
+}
+
+function addPacking(){
+
+    let item=document.getElementById("packingItem").value;
+
+    if(item===""){
+        showToast("Enter item");
+        return;
+    }
+
+    packingItems.push(item);
+
+    saveData();
+
+    displayTrips();
+
+    showToast("Packing Item Added");
+}
+
+function addNote(){
+
+    let note=document.getElementById("noteText").value;
+
+    if(note===""){
+        showToast("Enter note");
+        return;
+    }
+
+    notes.push(note);
+
+    saveData();
+
+    displayTrips();
+
+    showToast("Note Added");
+}
+
+function deleteStop(index){
+
+    stops.splice(index,1);
+
+    saveData();
+
+    displayTrips();
+
+    showToast("Stop Deleted");
+}
+
+function displayTrips(){
+
+    let output=document.getElementById("output");
+
+    let tripName=document.getElementById("tripName").value;
+    let startDate=document.getElementById("startDate").value;
+    let endDate=document.getElementById("endDate").value;
+
+    let search=document.getElementById("searchInput").value.toLowerCase();
+
+    let html=`
+
+        <h1 style="color:#2563eb;">
+            ${tripName || "My Awesome Trip"}
+        </h1>
+
+        <br>
+
+        <p>
+            <b>Dates:</b>
+            ${startDate || "Start"} → ${endDate || "End"}
+        </p>
+
+        <br>
+
+        <h3>📍 Stops</h3><br>
+
+    `;
+
+    stops
+    .filter(stop=>stop.city.toLowerCase().includes(search))
+    .forEach((stop,index)=>{
+
+        html+=`
+
+            <div class="trip-box">
+
+                <b>City:</b> ${stop.city}<br><br>
+
+                <b>Days:</b> ${stop.days}<br><br>
+
+                <b>Hotel:</b> ${stop.hotel}
+
+                <button 
+                class="delete-btn"
+                onclick="deleteStop(${index})">
+
+                Delete
+
+                </button>
+
+            </div>
+
+        `;
+    });
+
+    html+=`<h3>💰 Budget</h3><br>`;
+
+    let total=0;
+
+    budgets.forEach(b=>{
+
+        total+=b.amount;
+
+        html+=`
+
+            <div class="budget-box">
+
+                ${b.category} : ₹${b.amount}
+
+            </div>
+
+        `;
+    });
+
+    html+=`
+
+        <div class="total">
+
+            Total Budget : ₹${total}
+
+        </div>
+
+    `;
+
+    html+=`<br><h3>🎒 Packing</h3><br>`;
+
+    packingItems.forEach(item=>{
+
+        html+=`
+
+            <div class="list-item">
+
+                ✔ ${item}
+
+            </div>
+
+        `;
+    });
+
+    html+=`<br><h3>📝 Notes</h3><br>`;
+
+    notes.forEach(note=>{
+
+        html+=`
+
+            <div class="list-item">
+
+                • ${note}
+
+            </div>
+
+        `;
+    });
+
+    output.innerHTML=html;
+
+    loadChart();
+}
+
+function loadChart(){
+
+    let labels=budgets.map(b=>b.category);
+    let data=budgets.map(b=>b.amount);
+
+    const ctx=document.getElementById("budgetChart");
+
+    if(window.myChart){
+        window.myChart.destroy();
+    }
+
+    window.myChart=new Chart(ctx,{
+        type:'pie',
+
+        data:{
+            labels:labels,
+            datasets:[{
+                data:data,
+                backgroundColor:[
+                    '#2563eb',
+                    '#06b6d4',
+                    '#10b981',
+                    '#f59e0b',
+                    '#ef4444'
+                ]
+            }]
+        }
+    });
+}
+
+function toggleDark(){
+
+    document.body.classList.toggle("dark");
+}
+
+function downloadTrip(){
+
+    window.print();
+}
+
+async function getWeather(city){
+
+    try{
+
+        let apiKey="YOUR_API_KEY";
+
+        let response=await fetch(
+        `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`
+        );
+
+        let data=await response.json();
+
+        document.getElementById("weather").innerHTML=`
+            🌤 ${data.name} : ${data.main.temp}°C
+        `;
+
+    }catch(err){
+
+        document.getElementById("weather").innerHTML=
+        "Weather unavailable";
+    }
+}
+
+displayTrips();
+
+</script>
+
+</body>
+</html>
